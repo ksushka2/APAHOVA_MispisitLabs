@@ -1,0 +1,51 @@
+name: mispisit-apahova
+services:
+  app:
+    image: ksushkaap/mispisit-lab1:0.0.6
+    ports: ["8080:8080"]
+    environment: {DATABASE_URL: "postgres://app:app@db:5432/app"}
+    depends_on: {db: {condition: service_healthy}}
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8080/notifications/', timeout=3).read()"]
+      interval: 5s
+      timeout: 4s
+      retries: 10
+      start_period: 10s
+  worker:
+    image: ksushkaap/mispisit-lab1:0.0.6
+    command: ["python", "manage.py", "process_notifications"]
+    environment:
+      DATABASE_URL: postgres://app:app@db:5432/app
+      SMTP_HOST: mailpit
+      SMTP_PORT: "1025"
+    depends_on: {app: {condition: service_healthy}, mailpit: {condition: service_started}}
+    restart: unless-stopped
+  db:
+    image: postgres:18
+    environment: {POSTGRES_USER: app, POSTGRES_PASSWORD: app, POSTGRES_DB: app, PGDATA: /var/lib/postgresql/data/pgdata}
+    volumes: ["dbdata:/var/lib/postgresql/data"]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U app -d app"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+  mailpit:
+    image: axllent/mailpit:v1.33.0
+    ports: ["8025:8025"]
+    environment: {MP_DATABASE: /data/mailpit.db}
+    volumes: ["maildata:/data"]
+  backup:
+    image: postgres:18
+    profiles: ["tools"]
+    environment: {PGPASSWORD: app}
+    volumes: ["./backup:/backup"]
+    command: ["sh", "-ec", "pg_dump -h db -U app -d app --clean --if-exists -f /backup/app.sql.tmp && mv /backup/app.sql.tmp /backup/app.sql"]
+    depends_on: {db: {condition: service_healthy}}
+  restore:
+    image: postgres:18
+    profiles: ["tools"]
+    environment: {PGPASSWORD: app}
+    volumes: ["./backup:/backup"]
+    command: ["psql", "-h", "db", "-U", "app", "-d", "app", "--set=ON_ERROR_STOP=on", "--single-transaction", "-f", "/backup/app.sql"]
+    depends_on: {db: {condition: service_healthy}}
+volumes: {dbdata: {}, maildata: {}}
