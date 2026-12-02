@@ -2,7 +2,7 @@
 {% block title %}Новая заявка{% endblock %}
 {% block content %}
 <h1>Новая заявка</h1>
-<p>Заполните данные ребёнка и родителя. Все поля обязательны.</p>
+<p>Заполните данные ребёнка и родителя. Все поля, кроме комментария, обязательны. Комментарий — до 500 символов.</p>
 <form class="panel panel-body form-panel" method="post" action="{% url 'request_create' %}" novalidate>
     {% csrf_token %}
     {% if form.errors %}

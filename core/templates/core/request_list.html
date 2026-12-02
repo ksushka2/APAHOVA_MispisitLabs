@@ -10,13 +10,14 @@
     <div class="table-responsive">
         <table class="table mb-0">
             <caption class="visually-hidden">Список заявок на обучение</caption>
-            <thead><tr><th scope="col">Номер заявки</th><th scope="col">Курс</th><th scope="col">Возраст</th><th scope="col"><span class="visually-hidden">Карточка</span></th></tr></thead>
+            <thead><tr><th scope="col">Номер заявки</th><th scope="col">Курс</th><th scope="col">Возраст</th><th scope="col">Комментарий</th><th scope="col"><span class="visually-hidden">Карточка</span></th></tr></thead>
             <tbody>
                 {% for item in requests %}
                 <tr>
                     <th scope="row">{{ item.public_number }}</th>
                     <td>{{ item.course.name }}</td>
                     <td class="text-nowrap">{{ item.child_age }} лет</td>
+                    <td style="max-width: 24rem; overflow-wrap: anywhere;">{{ item.comment }}</td>
                     <td class="text-end"><a href="{% url 'request_detail' pk=item.pk %}" aria-label="Открыть заявку {{ item.public_number }}">Открыть</a></td>
                 </tr>
                 {% endfor %}

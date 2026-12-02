@@ -10,6 +10,7 @@
         <dt>ФИО родителя</dt><dd>{{ item.parent_full_name }}</dd>
         <dt>Телефон родителя</dt><dd>{{ item.parent_phone }}</dd>
         <dt>Электронная почта</dt><dd>{{ item.parent_email }}</dd>
+        <dt>Комментарий</dt><dd style="overflow-wrap: anywhere;">{{ item.comment }}</dd>
     </dl>
     <div class="actions">
         <a class="btn btn-primary" href="{% url 'request_list' %}">К списку заявок</a>

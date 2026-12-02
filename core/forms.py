@@ -1,5 +1,6 @@
 from django import forms
 
+from .course_catalog import active_courses
 from .models import Course, StudentRequest, TeacherRequest
 
 
@@ -24,12 +25,13 @@ class StudentRequestForm(forms.ModelForm):
 
     class Meta:
         model = StudentRequest
-        fields = ("child_full_name", "child_age", "parent_full_name", "parent_phone", "parent_email", "course")
+        fields = ("child_full_name", "child_age", "parent_full_name", "parent_phone", "parent_email", "course", "comment")
         labels = {
             "child_full_name": "ФИО ребёнка", "parent_full_name": "ФИО родителя",
             "parent_phone": "Телефон родителя", "parent_email": "Электронная почта",
         }
         widgets = {
+            "comment": forms.Textarea(attrs={"class": "form-control", "rows": 3, "maxlength": 500, "placeholder": "Например, удобное время занятий"}),
             "child_full_name": forms.TextInput(attrs={"class": "form-control", "placeholder": "Фамилия Имя Отчество"}),
             "parent_full_name": forms.TextInput(attrs={"class": "form-control", "autocomplete": "name", "placeholder": "Фамилия Имя Отчество"}),
             "parent_phone": forms.TextInput(attrs={"class": "form-control", "type": "tel", "autocomplete": "tel", "placeholder": "+7 (900) 123-45-67"}),
@@ -38,9 +40,12 @@ class StudentRequestForm(forms.ModelForm):
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
-        self.fields["course"].queryset = Course.objects.order_by("min_age", "pk")
+        self.fields["course"].queryset = active_courses().order_by("min_age", "pk")
         for name, field in self.fields.items():
             field.widget.attrs["aria-describedby"] = f"id_{name}_errors"
+
+    def clean_comment(self):
+        return self.cleaned_data.get("comment", "").strip() or "Не указан"
 
     def clean_parent_phone(self):
         phone = self.cleaned_data["parent_phone"]

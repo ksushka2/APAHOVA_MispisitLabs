@@ -10,3 +10,6 @@ mispisit-lab1/
 !README.md
 staticfiles
 docs/
+backup/
+*.zip
+qa/

@@ -16,6 +16,7 @@ class StudentRequest(models.Model):
     parent_phone = models.CharField(max_length=50, verbose_name="Телефон родителя")
     parent_email = models.CharField(max_length=254, verbose_name="Email родителя")
     course = models.ForeignKey(Course, on_delete=models.PROTECT, verbose_name="Выбранный курс")
+    comment = models.CharField(max_length=500, blank=True, default="Не указан", verbose_name="Комментарий")
 
     def __str__(self):
         return f"{self.public_number} - {self.child_full_name}"
@@ -39,8 +40,6 @@ class Notification(models.Model):
     status = models.CharField(max_length=16, choices=Status.choices, default=Status.NEW)
 
     class Meta:
-        # В лабораторной 5 таблица создаётся командой init_notifications при запуске.
-        managed = False
         db_table = "core_notification"
         ordering = ["-created_at", "-pk"]
         constraints = [

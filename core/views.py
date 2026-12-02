@@ -7,12 +7,13 @@ from django.shortcuts import redirect, render
 from django.urls import reverse
 from django.views.decorators.http import require_GET, require_http_methods
 
+from .course_catalog import COURSE_CATALOG, active_courses
 from .forms import StudentRequestForm
-from .models import Course, Notification, StudentRequest
+from .models import Notification, StudentRequest
 
 
 PRODUCT_NAME = "IT-Школа"
-VERSION = "0.0.5"
+VERSION = "0.0.6"
 DENIALS = {
     "age_mismatch": (
         "Возраст не подходит для курса",
@@ -41,7 +42,9 @@ def _deny(reason):
 
 @require_GET
 def home(request):
-    return _page(request, "home", "home", courses=Course.objects.order_by("min_age", "pk"))
+    by_name = {course.name: course for course in active_courses()}
+    cards = [{**item, "course": by_name.get(item["name"])} for item in COURSE_CATALOG]
+    return _page(request, "home", "home", course_cards=cards)
 
 
 @require_GET
@@ -60,10 +63,13 @@ def request_create(request):
         record = form.save(commit=False)
         if not record.course.min_age <= record.child_age <= record.course.max_age:
             return _deny("age_mismatch")
-        # UUID-based numbers avoid a race between simultaneous form submissions.
-        record.public_number = f"REQ-{uuid4().hex[:12].upper()}"
+        # Временное уникальное значение нужно только внутри транзакции.
+        # Окончательный номер строится по выданному PostgreSQL id.
+        record.public_number = f"TMP-{uuid4().hex[:12]}"
         with transaction.atomic():
             record.save()
+            record.public_number = f"{record.pk:03d}"
+            record.save(update_fields=["public_number"])
             Notification.objects.create(
                 request=record,
                 event_type=Notification.EventType.REQUEST_CREATED,
@@ -104,7 +110,14 @@ def access_denied(request):
     denial = DENIALS.get(reason)
     title, detail, status = denial or (
         "Как проверить отказ",
-        "Откройте форму и укажите возраст, который не входит в диапазон курса. Например, выберите Scratch для начинающих и укажите 12 лет. Новая запись не появится в списке.", 200,
+        "Откройте форму и укажите возраст, который не входит в диапазон курса. Например, выберите Scratch и укажите 12 лет. Новая запись не появится в списке.", 200,
     )
     return _page(request, "access_denied", "denied", status=status,
                  reason_title=title, detail=detail, reason_code=reason, is_demo=denial is None)
+
+
+
+@require_GET
+def dashboard(request):
+    # Прежние ссылки ведут на главную, отдельной страницы больше нет.
+    return redirect("home")

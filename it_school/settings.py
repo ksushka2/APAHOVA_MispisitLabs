@@ -54,6 +54,9 @@ STATIC_URL = "/static/"
 STATIC_ROOT = BASE_DIR / "staticfiles"
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 
+# Два шага выпуска 0.0.6. Прежние файлы core/migrations сохранены.
+MIGRATION_MODULES = {"core": "core.release_migrations"}
+
 # Учебная отправка: Mailpit принимает письма внутри сети Compose.
 EMAIL_BACKEND = "django.core.mail.backends.smtp.EmailBackend"
 EMAIL_HOST = os.environ.get("SMTP_HOST", "mailpit")

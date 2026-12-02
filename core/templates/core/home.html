@@ -1,24 +1,22 @@
 {% extends "core/base.html" %}
+{% block title %}Курсы для детей{% endblock %}
 {% block content %}
 <h1>Курсы для детей</h1>
 <p>Выберите курс и заполните заявку на обучение в IT-школе.</p>
-<div class="panel">
-    <div class="table-responsive">
-        <table class="table mb-0">
-            <caption class="visually-hidden">Курсы IT-школы и возрастные ограничения</caption>
-            <thead><tr><th scope="col">Курс</th><th scope="col">Возраст</th><th scope="col"><span class="visually-hidden">Запись</span></th></tr></thead>
-            <tbody>
-                {% for course in courses %}
-                <tr>
-                    <th scope="row">{{ course.name }}</th>
-                    <td class="text-nowrap">{{ course.min_age }}–{{ course.max_age }} лет</td>
-                    <td class="text-end"><a href="{% url 'request_create' %}?course={{ course.pk }}">Записаться</a></td>
-                </tr>
-                {% empty %}
-                <tr><td colspan="3">Курсы пока не добавлены.</td></tr>
-                {% endfor %}
-            </tbody>
-        </table>
-    </div>
+<div class="course-grid">
+    {% for item in course_cards %}
+    <article class="panel course-card" data-course-name="{{ item.name }}">
+        <h2>{{ item.name }}</h2>
+        {% if item.course %}
+        <p class="course-age">{{ item.course.min_age }}–{{ item.course.max_age }} лет</p>
+        {% endif %}
+        <p class="course-description">{{ item.description }}</p>
+        {% if item.course %}
+        <a class="btn btn-outline-primary" href="{% url 'request_create' %}?course={{ item.course.pk }}">Подать заявку<span class="visually-hidden"> на {{ item.name }}</span></a>
+        {% else %}
+        <p class="course-unavailable">Курс пока недоступен для записи.</p>
+        {% endif %}
+    </article>
+    {% endfor %}
 </div>
 {% endblock %}
