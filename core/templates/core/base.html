@@ -19,14 +19,22 @@
             </div>
             <nav class="main-nav" aria-label="Основная навигация">
                 <a href="{% url 'home' %}" {% if active_nav == 'home' %}aria-current="page"{% endif %}>Главная</a>
-                <a href="{% url 'request_list' %}" {% if active_nav == 'list' %}aria-current="page"{% endif %}>Заявки</a>
+                {% if user.is_authenticated %}
+                <a href="{% url 'request_list' %}" {% if active_nav == 'list' %}aria-current="page"{% endif %}>{% if user.is_staff %}Все заявки{% else %}Мои заявки{% endif %}</a>
                 <a href="{% url 'request_create' %}" {% if active_nav == 'new' %}aria-current="page"{% endif %}>Новая заявка</a>
                 <a href="{% url 'notification_list' %}" {% if active_nav == 'notifications' %}aria-current="page"{% endif %}>Уведомления</a>
-                <a href="{% url 'access_denied' %}" {% if active_nav == 'denied' %}aria-current="page"{% endif %}>Проверка отказа</a>
+                {% endif %}
+                {% if user.is_authenticated %}
+                <form method="post" action="{% url 'logout' %}" class="logout-form">{% csrf_token %}<button type="submit">Выйти ({{ user.username }})</button></form>
+                {% else %}
+                <a href="{% url 'login' %}" {% if active_nav == 'login' %}aria-current="page"{% endif %}>Войти</a>
+                <a href="{% url 'register' %}" {% if active_nav == 'register' %}aria-current="page"{% endif %}>Регистрация</a>
+                {% endif %}
             </nav>
         </div>
     </header>
     <main id="main" class="container site-shell main-content" tabindex="-1">
+        {% for message in messages %}<p class="panel panel-body" role="status">{{ message }}</p>{% endfor %}
         {% block content %}{% endblock %}
     </main>
 </body>

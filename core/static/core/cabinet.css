@@ -69,6 +69,9 @@ p { line-height: 1.6; }
 .access-check p { margin-top: .8rem; font-size: .9rem; }
 .phone-check { max-width: 20rem; }
 .skip-link { display: block; padding: .5rem; background: #fff; }
+.logout-form { margin: 0; }
+.logout-form button { padding: 0; border: 0; color: #384552; background: none; font: inherit; text-decoration: underline; text-underline-offset: .2em; }
+.staff-reply { overflow-wrap: anywhere; }
 :focus-visible { outline: 2px solid var(--burgundy); outline-offset: 3px; }
 
 @media (max-width: 600px) {

@@ -2,6 +2,7 @@ from smtplib import SMTPException
 from unittest.mock import patch
 
 from django.core import mail
+from django.contrib.auth import get_user_model
 from django.db import connection
 from django.db.migrations.executor import MigrationExecutor
 from django.test import TestCase, TransactionTestCase, override_settings
@@ -14,6 +15,8 @@ from .notifications import send_next_notification
 @override_settings(EMAIL_BACKEND="django.core.mail.backends.locmem.EmailBackend")
 class RequestCommentTests(TestCase):
     def setUp(self):
+        self.user = get_user_model().objects.create_user("comment-parent", password="test-password-only")
+        self.client.force_login(self.user)
         self.course, _ = Course.objects.get_or_create(
             name="Scratch", defaults={"min_age": 7, "max_age": 9},
         )
@@ -65,10 +68,12 @@ class RequestCommentTests(TestCase):
         self.assertFalse(StudentRequest.objects.exists())
         self.assertFalse(Notification.objects.exists())
 
-    def test_phone_refusal_and_missing_record(self):
+    def test_foreign_account_refusal_and_missing_record(self):
         self.client.post("/requests/new/", self.data)
         record = StudentRequest.objects.get()
-        response = self.client.get(f"/requests/{record.pk}/?parent_phone=+79999999999", follow=True)
+        other = get_user_model().objects.create_user("other-comment-parent")
+        self.client.force_login(other)
+        response = self.client.get(f"/requests/{record.pk}/", follow=True)
         self.assertEqual(response.status_code, 403)
         response = self.client.get("/requests/999999/", follow=True)
         self.assertEqual(response.status_code, 404)
@@ -119,4 +124,5 @@ class CommentMigrationTests(TransactionTestCase):
             self.assertEqual(restored_event.request_id, request.pk)
             self.assertEqual(restored_event.status, "sent")
         finally:
-            MigrationExecutor(connection).migrate(release)
+            executor = MigrationExecutor(connection)
+            executor.migrate(executor.loader.graph.leaf_nodes())

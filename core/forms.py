@@ -1,7 +1,53 @@
 from django import forms
+from django.contrib.auth.forms import AuthenticationForm, UserCreationForm
+from django.contrib.auth import get_user_model
 
 from .course_catalog import active_courses
 from .models import Course, StudentRequest, TeacherRequest
+
+
+class RegistrationForm(UserCreationForm):
+    email = forms.EmailField(label="Электронная почта", max_length=254)
+
+    class Meta(UserCreationForm.Meta):
+        model = get_user_model()
+        fields = ("username", "email", "password1", "password2")
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fields["username"].label = "Логин"
+        for name, field in self.fields.items():
+            field.widget.attrs.update({"class": "form-control", "aria-describedby": f"id_{name}_errors"})
+        self.fields["email"].widget.attrs["autocomplete"] = "email"
+        self.fields["username"].widget.attrs["autocomplete"] = "username"
+
+
+class LoginForm(AuthenticationForm):
+    error_messages = {"invalid_login": "Неверный логин или пароль.", "inactive": "Учётная запись отключена."}
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fields["username"].label = "Логин"
+        for field in self.fields.values():
+            field.widget.attrs["class"] = "form-control"
+
+
+class RequestReviewForm(forms.ModelForm):
+    class Meta:
+        model = StudentRequest
+        fields = ("review_status", "staff_reply")
+        widgets = {
+            "review_status": forms.Select(attrs={"class": "form-select"}),
+            "staff_reply": forms.Textarea(attrs={"class": "form-control", "rows": 4, "maxlength": 2000}),
+        }
+
+    def clean(self):
+        data = super().clean()
+        reply = data.get("staff_reply", "").strip()
+        data["staff_reply"] = reply
+        if data.get("review_status") == StudentRequest.ReviewStatus.REVIEWED and not reply:
+            self.add_error("staff_reply", "Для рассмотренной заявки укажите ответ родителю.")
+        return data
 
 
 class CourseChoiceField(forms.ModelChoiceField):

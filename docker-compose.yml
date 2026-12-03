@@ -1,21 +1,27 @@
 name: mispisit-apahova
 services:
   app:
-    image: ksushkaap/mispisit-lab1:0.0.6
-    ports: ["8080:8080"]
-    environment: {DATABASE_URL: "postgres://app:app@db:5432/app"}
+    image: ksushkaap/mispisit-lab1:0.0.7
+    ports: ["${APP_PORT:-8080}:8080"]
+    environment:
+      DATABASE_URL: postgres://app:app@db:5432/app
+      DJANGO_SECRET_KEY: ${DJANGO_SECRET_KEY:-local-study-only-change-before-deployment}
+      DJANGO_ALLOWED_HOSTS: ${DJANGO_ALLOWED_HOSTS:-localhost,127.0.0.1,[::1]}
+      MAILPIT_URL: http://localhost:${MAILPIT_PORT:-8025}
+      HTTPS_ONLY: ${HTTPS_ONLY:-0}
     depends_on: {db: {condition: service_healthy}}
     healthcheck:
-      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8080/notifications/', timeout=3).read()"]
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8080/health/', timeout=3).read()"]
       interval: 5s
       timeout: 4s
       retries: 10
       start_period: 10s
   worker:
-    image: ksushkaap/mispisit-lab1:0.0.6
+    image: ksushkaap/mispisit-lab1:0.0.7
     command: ["python", "manage.py", "process_notifications"]
     environment:
       DATABASE_URL: postgres://app:app@db:5432/app
+      PUBLIC_BASE_URL: ${PUBLIC_BASE_URL:-http://localhost:8080}
       SMTP_HOST: mailpit
       SMTP_PORT: "1025"
     depends_on: {app: {condition: service_healthy}, mailpit: {condition: service_started}}
@@ -31,7 +37,7 @@ services:
       retries: 5
   mailpit:
     image: axllent/mailpit:v1.33.0
-    ports: ["8025:8025"]
+    ports: ["${MAILPIT_PORT:-8025}:8025"]
     environment: {MP_DATABASE: /data/mailpit.db}
     volumes: ["maildata:/data"]
   backup:

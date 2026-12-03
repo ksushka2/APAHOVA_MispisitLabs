@@ -1,6 +1,9 @@
 from concurrent.futures import ThreadPoolExecutor
 
 from django.core.management import call_command
+from django.contrib.auth import get_user_model
+from django.db import connection
+from unittest import skipUnless
 from django.db import close_old_connections
 from django.test import Client, TestCase, TransactionTestCase
 
@@ -11,6 +14,8 @@ from .models import Course, Notification, StudentRequest
 class DashboardTests(TestCase):
     def setUp(self):
         ensure_course_catalog()
+        self.user = get_user_model().objects.create_user("catalog-parent")
+        self.client.force_login(self.user)
 
     def test_home_shows_five_courses_without_writing_to_database(self):
         before = (Course.objects.count(), StudentRequest.objects.count(), Notification.objects.count())
@@ -77,15 +82,19 @@ class DashboardTests(TestCase):
             self.assertIn(item.request.public_number, item.message)
 
 
+@skipUnless(connection.vendor == "postgresql", "Параллельность проверяется на PostgreSQL")
 class ConcurrentNumberTests(TransactionTestCase):
     def test_simultaneous_requests_have_unique_numeric_numbers(self):
         ensure_course_catalog()
         course = Course.objects.get(name='Scratch')
+        user = get_user_model().objects.create_user('parallel-parent')
 
         def submit(index):
             close_old_connections()
             try:
-                response = Client().post('/requests/new/', {
+                client = Client()
+                client.force_login(get_user_model().objects.get(pk=user.pk))
+                response = client.post('/requests/new/', {
                     'child_full_name': f'Ребёнок {index}', 'child_age': 8,
                     'parent_full_name': 'Родитель', 'parent_phone': '+79001234567',
                     'parent_email': 'parent@example.test', 'course': course.pk,

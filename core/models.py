@@ -1,4 +1,5 @@
 from django.db import models
+from django.conf import settings
 
 class Course(models.Model):
     name = models.CharField(max_length=255, verbose_name="Название курса")
@@ -9,6 +10,11 @@ class Course(models.Model):
         return self.name
 
 class StudentRequest(models.Model):
+    class ReviewStatus(models.TextChoices):
+        NEW = "new", "Новая"
+        IN_REVIEW = "in_review", "На рассмотрении"
+        REVIEWED = "reviewed", "Рассмотрена"
+
     public_number = models.CharField(max_length=20, unique=True, verbose_name="Номер заявки")
     child_full_name = models.CharField(max_length=255, verbose_name="ФИО ребенка")
     child_age = models.IntegerField(verbose_name="Возраст ребенка")
@@ -17,6 +23,20 @@ class StudentRequest(models.Model):
     parent_email = models.CharField(max_length=254, verbose_name="Email родителя")
     course = models.ForeignKey(Course, on_delete=models.PROTECT, verbose_name="Выбранный курс")
     comment = models.CharField(max_length=500, blank=True, default="Не указан", verbose_name="Комментарий")
+    owner = models.ForeignKey(
+        settings.AUTH_USER_MODEL, null=True, blank=True, on_delete=models.PROTECT,
+        related_name="school_requests", verbose_name="Владелец заявки",
+    )
+    review_status = models.CharField(
+        max_length=20, choices=ReviewStatus.choices, default=ReviewStatus.NEW,
+        verbose_name="Статус рассмотрения",
+    )
+    staff_reply = models.CharField(max_length=2000, blank=True, default="", verbose_name="Ответ администратора")
+    reviewed_at = models.DateTimeField(null=True, blank=True, verbose_name="Время изменения ответа")
+    reviewed_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL, null=True, blank=True, on_delete=models.SET_NULL,
+        related_name="reviewed_school_requests", verbose_name="Ответил",
+    )
 
     def __str__(self):
         return f"{self.public_number} - {self.child_full_name}"

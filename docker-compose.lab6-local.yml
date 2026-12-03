@@ -1,8 +1,8 @@
+# Сохранённый запуск готовой 0.0.6 без пересборки её образа.
 name: mispisit-apahova-lab6-local
 services:
   app:
     image: mispisit-it-school-local:0.0.6
-    build: .
     ports: ["8086:8080"]
     environment: {DATABASE_URL: "postgres://app:app@db:5432/app", MAILPIT_URL: "http://localhost:8027"}
     depends_on: {db: {condition: service_healthy}}
