@@ -28,6 +28,13 @@
 
 Нужны Git, Docker Compose v2+ и запущенный Docker Desktop. Порты 8080 и 8025 свободны. Это первый запуск из готовых образов на отдельном учебном стенде; используются вымышленные данные.
 
+- Репозиторий: [APAHOVA_MispisitLabs](https://github.com/ksushka2/APAHOVA_MispisitLabs).
+- Ветка: [`lab7`](https://github.com/ksushka2/APAHOVA_MispisitLabs/tree/lab7).
+- Pull Request: [ЛР7, №18 — lab7 → main](https://github.com/ksushka2/APAHOVA_MispisitLabs/pull/18).
+- Образ: [`ksushkaap/mispisit-lab1:0.0.7`](https://hub.docker.com/r/ksushkaap/mispisit-lab1/tags?name=0.0.7), платформа `linux/amd64`.
+- Приложение: [http://localhost:8080](http://localhost:8080).
+- Mailpit: [http://localhost:8025](http://localhost:8025).
+
 ```cmd
 git clone -b lab7 https://github.com/ksushka2/APAHOVA_MispisitLabs it-school-lab7
 cd it-school-lab7
@@ -44,8 +51,6 @@ docker compose exec app python manage.py createsuperuser --username admin --emai
 Пароль не хранится в README и не выводится при вводе. Администратор входит через обычную страницу «Войти» под логином `admin`. Повторно создавать ту же учётную запись не нужно.
 
 Mailpit: [http://localhost:8025](http://localhost:8025). Состояние: `docker compose ps`; журнал: `docker compose logs --tail=50 app`; остановка с сохранением данных: `docker compose stop`.
-
-Репозиторий: https://github.com/ksushka2/APAHOVA_MispisitLabs. Ветка: `lab7`. Образ: `ksushkaap/mispisit-lab1:0.0.7`, `linux/amd64`. Автор публикует ветку и образ самостоятельно; после публикации нужно добавить фактическую ссылку на PR `lab7 → main`. Номер PR не определяется номером лабораторной.
 
 Если уже установлена 0.0.6, сначала выполните обновление с копией по [руководству оператора](docs/operations.md). Пустая папка клона не означает новую базу: без `-p` используется проект `mispisit-apahova` и его существующий том.
 
@@ -79,4 +84,12 @@ Mailpit: [http://localhost:8025](http://localhost:8025). Состояние: `do
 - [Сценарий проверки и автотесты](docs/testing.md)
 - [Правила участия](CONTRIBUTING.md), [правила для ИИ-агентов](AGENTS.md)
 - [История версий](CHANGELOG.md), [лицензия MIT](LICENSE)
-- Тексты задач для самостоятельной публикации в Issues: [кабинет преподавателя](docs/issues/teacher-groups.md), [обработка персональных данных](docs/issues/personal-data.md). Файлы являются заготовками, а не созданными Issues; после публикации добавляются реальные ссылки в отчёт.
+## Задачи на развитие
+
+В трекере опубликованы задачи для следующих версий:
+
+- [№16 — Реализовать кабинет преподавателя с назначенными группами и расписанием](https://github.com/ksushka2/APAHOVA_MispisitLabs/issues/16).
+- [№17 — Добавить отдельное согласие на обработку персональных данных при подаче заявки](https://github.com/ksushka2/APAHOVA_MispisitLabs/issues/17).
+
+В каждой задаче указаны пользователи и цель, критерии готовности и оценка объёма. Это план развития; перечисленные доработки ещё не входят в версию 0.0.7.
+
