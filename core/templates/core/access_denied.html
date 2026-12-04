@@ -1,0 +1,13 @@
+{% extends "core/base.html" %}
+{% block title %}{{ reason_title }}{% endblock %}
+{% block content %}
+<h1>{% if is_demo %}Проверка отказа{% else %}{{ reason_title }}{% endif %}</h1>
+<section class="panel panel-body" {% if not is_demo %}role="alert"{% endif %}>
+    <p>{{ detail }}</p>
+    {% if is_demo %}<p>В карточке заявки также можно проверить отказ, указав телефон другого родителя.</p>{% endif %}
+    <div class="actions">
+        <a class="btn btn-primary" href="{% url 'request_create' %}">{% if is_demo %}Открыть форму{% else %}Вернуться к форме{% endif %}</a>
+        <a href="{% url 'request_list' %}">К списку заявок</a>
+    </div>
+</section>
+{% endblock %}
