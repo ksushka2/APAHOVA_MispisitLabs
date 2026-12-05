@@ -1,0 +1,22 @@
+{% extends "core/base.html" %}
+{% block title %}Курсы для детей{% endblock %}
+{% block content %}
+<h1>Курсы для детей</h1>
+<p>Выберите курс и заполните заявку на обучение в IT-школе.</p>
+<div class="course-grid">
+    {% for item in course_cards %}
+    <article class="panel course-card" data-course-name="{{ item.name }}">
+        <h2>{{ item.name }}</h2>
+        {% if item.course %}
+        <p class="course-age">{{ item.course.min_age }}–{{ item.course.max_age }} лет</p>
+        {% endif %}
+        <p class="course-description">{{ item.description }}</p>
+        {% if item.course %}
+        <a class="btn btn-outline-primary" href="{% url 'request_create' %}?course={{ item.course.pk }}">Подать заявку<span class="visually-hidden"> на {{ item.name }}</span></a>
+        {% else %}
+        <p class="course-unavailable">Курс пока недоступен для записи.</p>
+        {% endif %}
+    </article>
+    {% endfor %}
+</div>
+{% endblock %}

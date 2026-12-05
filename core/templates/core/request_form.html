@@ -1,0 +1,28 @@
+{% extends "core/base.html" %}
+{% block title %}Новая заявка{% endblock %}
+{% block content %}
+<h1>Новая заявка</h1>
+<p>Заполните данные ребёнка и родителя. Все поля, кроме комментария, обязательны. Комментарий — до 500 символов.</p>
+<form class="panel panel-body form-panel" method="post" action="{% url 'request_create' %}" novalidate>
+    {% csrf_token %}
+    {% if form.errors %}
+    <p class="form-error-summary" role="alert">Проверьте заполнение формы. Исправьте ошибки, указанные под полями.</p>
+    {% endif %}
+    <div class="row g-3">
+        {% for field in form %}
+        <div class="{% if field.name == 'parent_phone' or field.name == 'parent_email' %}col-md-6{% else %}col-12{% endif %}">
+            <label class="form-label" for="{{ field.id_for_label }}">{{ field.label }}</label>
+            {{ field }}
+            <div id="id_{{ field.name }}_errors" class="field-errors">
+                {% for error in field.errors %}<p class="mb-0">{{ error }}</p>{% endfor %}
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    <p class="form-note">Возраст ребёнка должен соответствовать выбранному курсу.</p>
+    <div class="actions">
+        <button class="btn btn-primary" type="submit">Отправить заявку</button>
+        <a href="{% url 'request_list' %}">К списку заявок</a>
+    </div>
+</form>
+{% endblock %}

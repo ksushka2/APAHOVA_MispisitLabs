@@ -1,0 +1,41 @@
+{% load static %}
+<!doctype html>
+<html lang="ru">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{% block title %}IT-Школа{% endblock %} · {{ version }}</title>
+    <link rel="stylesheet" href="{% static 'core/vendor/bootstrap.min.css' %}">
+    <link rel="stylesheet" href="{% static 'core/cabinet.css' %}">
+    {% block extra_head %}{% endblock %}
+</head>
+<body>
+    <a class="visually-hidden-focusable skip-link" href="#main">Перейти к содержанию</a>
+    <header class="site-header">
+        <div class="container site-shell">
+            <div class="header-top">
+                <a class="brand" href="{% url 'home' %}">IT-Школа</a>
+                <span class="version-label">Версия {{ version }}</span>
+            </div>
+            <nav class="main-nav" aria-label="Основная навигация">
+                <a href="{% url 'home' %}" {% if active_nav == 'home' %}aria-current="page"{% endif %}>Главная</a>
+                {% if user.is_authenticated %}
+                <a href="{% url 'request_list' %}" {% if active_nav == 'list' %}aria-current="page"{% endif %}>{% if user.is_staff %}Все заявки{% else %}Мои заявки{% endif %}</a>
+                <a href="{% url 'request_create' %}" {% if active_nav == 'new' %}aria-current="page"{% endif %}>Новая заявка</a>
+                <a href="{% url 'notification_list' %}" {% if active_nav == 'notifications' %}aria-current="page"{% endif %}>Уведомления</a>
+                {% endif %}
+                {% if user.is_authenticated %}
+                <form method="post" action="{% url 'logout' %}" class="logout-form">{% csrf_token %}<button type="submit">Выйти ({{ user.username }})</button></form>
+                {% else %}
+                <a href="{% url 'login' %}" {% if active_nav == 'login' %}aria-current="page"{% endif %}>Войти</a>
+                <a href="{% url 'register' %}" {% if active_nav == 'register' %}aria-current="page"{% endif %}>Регистрация</a>
+                {% endif %}
+            </nav>
+        </div>
+    </header>
+    <main id="main" class="container site-shell main-content" tabindex="-1">
+        {% for message in messages %}<p class="panel panel-body" role="status">{{ message }}</p>{% endfor %}
+        {% block content %}{% endblock %}
+    </main>
+</body>
+</html>

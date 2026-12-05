@@ -1,0 +1,25 @@
+{% extends "core/base.html" %}
+{% block title %}Заявка {{ item.public_number }}{% endblock %}
+{% block content %}
+<h1>Заявка {{ item.public_number }}</h1>
+<section class="panel panel-body detail-panel">
+    <dl class="details-list">
+        <dt>Курс</dt><dd>{{ item.course.name }}</dd>
+        <dt>ФИО ребёнка</dt><dd>{{ item.child_full_name }}</dd>
+        <dt>Возраст ребёнка</dt><dd>{{ item.child_age }} лет</dd>
+        <dt>ФИО родителя</dt><dd>{{ item.parent_full_name }}</dd>
+        <dt>Телефон родителя</dt><dd>{{ item.parent_phone }}</dd>
+        <dt>Электронная почта</dt><dd>{{ item.parent_email }}</dd>
+        <dt>Комментарий</dt><dd style="overflow-wrap: anywhere;">{{ item.comment }}</dd>
+        <dt>Статус</dt><dd>{{ item.get_review_status_display }}</dd>
+        <dt>Ответ администратора</dt><dd class="staff-reply">{% if item.staff_reply %}{{ item.staff_reply|linebreaksbr }}{% else %}Ответ пока не добавлен{% endif %}</dd>
+        {% if item.reviewed_at %}<dt>Обновлено</dt><dd>{{ item.reviewed_at|date:"d.m.Y H:i" }}</dd>{% endif %}
+        {% if is_staff %}<dt>Владелец</dt><dd>{{ item.owner.username|default:"Не назначен — заявка прежней версии" }}</dd>{% endif %}
+    </dl>
+    <div class="actions">
+        <a class="btn btn-primary" href="{% url 'request_list' %}">К списку заявок</a>
+        <a href="{% url 'request_create' %}">Новая заявка</a>
+        {% if is_staff %}<a class="btn btn-outline-primary" href="{% url 'request_review' pk=item.pk %}">Ответить на заявку</a>{% endif %}
+    </div>
+</section>
+{% endblock %}

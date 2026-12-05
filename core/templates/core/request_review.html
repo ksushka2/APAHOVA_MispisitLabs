@@ -1,0 +1,13 @@
+{% extends "core/base.html" %}
+{% block title %}Ответ на заявку {{ item.public_number }}{% endblock %}
+{% block content %}
+<h1>Ответ на заявку {{ item.public_number }}</h1>
+<p>{{ item.child_full_name }} · {{ item.course.name }}</p>
+<form method="post" class="panel panel-body form-panel" novalidate>
+    {% csrf_token %}
+    {{ form.non_field_errors }}
+    {% for field in form %}<div class="mb-3"><label class="form-label" for="{{ field.id_for_label }}">{{ field.label }}</label>{{ field }}<div class="field-errors">{{ field.errors }}</div></div>{% endfor %}
+    <p class="form-note">Для статуса «Рассмотрена» нужен ответ родителю. Рассмотрение заявки не означает зачисление в группу.</p>
+    <div class="actions"><button class="btn btn-primary" type="submit">Сохранить ответ</button><a href="{% url 'request_detail' pk=item.pk %}">К заявке</a></div>
+</form>
+{% endblock %}

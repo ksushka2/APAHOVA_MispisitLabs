@@ -1,0 +1,6 @@
+services:
+  app:
+    image: mispisit-it-school-local:0.0.7
+    build: .
+  worker:
+    image: mispisit-it-school-local:0.0.7

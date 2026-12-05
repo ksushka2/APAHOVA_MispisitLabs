@@ -1,0 +1,15 @@
+.venv
+venv
+__pycache__
+*.pyc
+.git
+**/.git
+mispisit-lab1/
+.idea
+*.md
+!README.md
+staticfiles
+docs/
+backup/
+*.zip
+qa/
